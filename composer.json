@@ -71,6 +71,6 @@
         "sort-packages": true
     },
     "replace": {
-        "ibexa/core-persistence": "*"
+        "ibexa/core-persistence": "^6.0"
     }
 }
