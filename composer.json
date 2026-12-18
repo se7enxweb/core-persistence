@@ -1,12 +1,12 @@
 {
-    "name": "ibexa/core-persistence",
+    "name": "se7enxweb/core-persistence",
     "license": "(GPL-2.0-only or proprietary)",
     "type": "ibexa-bundle",
     "keywords": [
         "ibexa-dxp"
     ],
     "require": {
-        "php": ">=8.5",
+        "php": ">=8.4",
         "doctrine/dbal": "^4.6",
         "ibexa/core": "~6.0.x-dev",
         "ibexa/doctrine-schema": "~6.0.x-dev",
@@ -69,5 +69,8 @@
     "config": {
         "allow-plugins": false,
         "sort-packages": true
+    },
+    "replace": {
+        "ibexa/core-persistence": "*"
     }
 }
