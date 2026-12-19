@@ -1,31 +1,26 @@
 {
-    "name": "ibexa/core-persistence",
+    "name": "se7enxweb/core-persistence",
     "license": "(GPL-2.0-only or proprietary)",
     "type": "ibexa-bundle",
     "keywords": [
         "ibexa-dxp"
     ],
     "require": {
-        "php": " >=8.3",
-        "ibexa/core": "~5.0.x-dev",
-        "ibexa/doctrine-schema": "~5.0.x-dev",
-        "symfony/config": "^7.4",
-        "symfony/dependency-injection": "^7.4",
-        "symfony/event-dispatcher": "^7.4",
-        "symfony/http-foundation": "^7.4",
-        "symfony/http-kernel": "^7.4",
-        "symfony/yaml": "^7.4"
+        "php": ">=8.3 <8.8",
+        "se7enxweb/doctrine-schema": "^5.0.11.1",
+        "se7enxweb/exponential-platform-dxp-core": "^5.1.4",
+        "se7enxweb/synergy": "~7.4.28"
     },
     "require-dev": {
         "dama/doctrine-test-bundle": "^8.2",
         "doctrine/doctrine-migrations-bundle": "^3.2",
-        "ibexa/code-style": "~2.3.1",
-        "ibexa/doctrine-migrations": "~5.0.x-dev",
-        "ibexa/rector": "~5.0.x-dev",
-        "ibexa/test-core": "5.0.x-dev",
         "phpstan/phpstan": "^2.0",
         "phpstan/phpstan-phpunit": "^2.0",
         "phpunit/phpunit": "^9.0",
+        "se7enxweb/code-style": "^2.3.1.1",
+        "se7enxweb/doctrine-migrations": "^5.0.11.1",
+        "se7enxweb/rector": "^5.0.11.1",
+        "se7enxweb/test-core": "^5.0.11.1",
         "symfony/phpunit-bridge": "^7.4"
     },
     "autoload": {
@@ -63,5 +58,8 @@
     "config": {
         "allow-plugins": false,
         "sort-packages": true
+    },
+    "replace": {
+        "ibexa/core-persistence": "self.version"
     }
 }
