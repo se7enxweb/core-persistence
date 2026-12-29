@@ -306,19 +306,19 @@ final class ExpressionVisitorTest extends TestCase
 
         yield [
             new Comparison('relationship_1.field', 'STARTS_WITH', 'value'),
-            'relationship_table_name.field LIKE :field_0',
+            "relationship_table_name.field LIKE :field_0 ESCAPE '!'",
             [new Parameter('field_0', 'value%', ParameterType::STRING)],
         ];
 
         yield [
             new Comparison('relationship_1.field', 'ENDS_WITH', 'value'),
-            'relationship_table_name.field LIKE :field_0',
+            "relationship_table_name.field LIKE :field_0 ESCAPE '!'",
             [new Parameter('field_0', '%value', ParameterType::STRING)],
         ];
 
         yield [
             new Comparison('relationship_1.field', 'CONTAINS', 'value'),
-            'relationship_table_name.field LIKE :field_0',
+            "relationship_table_name.field LIKE :field_0 ESCAPE '!'",
             [new Parameter('field_0', '%value%', ParameterType::STRING)],
         ];
     }
