@@ -152,7 +152,10 @@ final class ExpressionVisitorTest extends IbexaKernelTestCase
             $query->setParameter($parameter->getName(), $parameter->getValue(), $parameter->getType());
         }
 
-        self::assertSame($expectedIdentifiers, $query->execute()->fetchFirstColumn());
+        self::assertSame(
+            $expectedIdentifiers,
+            $connection->fetchFirstColumn($query->getSQL(), $query->getParameters(), $query->getParameterTypes())
+        );
     }
 
     /**
