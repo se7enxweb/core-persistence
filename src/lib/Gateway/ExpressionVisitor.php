@@ -35,6 +35,12 @@ final class ExpressionVisitor extends BaseExpressionVisitor
     private const TRANSLATION_TABLE_ALIAS = 'translation';
 
     /**
+     * Escape character of LIKE conditions, as an SQL text. The condition has to name it: only MySQL and PostgreSQL have
+     * one of their own. It is not the backslash, as MySQL already reads that one inside a quoted text.
+     */
+    private const LIKE_ESCAPE = "'!'";
+
+    /**
      * Indicates that comparison should expand into a query against a table with relation to the current table.
      */
     public const RELATIONSHIP_DELIMITER = '.';
@@ -225,7 +231,7 @@ final class ExpressionVisitor extends BaseExpressionVisitor
     {
         $platform = $this->queryBuilder->getConnection()->getDatabasePlatform();
 
-        return $platform->escapeStringForLike($parameter->getValue(), '\\');
+        return $platform->escapeStringForLike($parameter->getValue(), '!');
     }
 
     private function expr(): ExpressionBuilder
@@ -419,19 +425,19 @@ final class ExpressionVisitor extends BaseExpressionVisitor
                 $parameter->setValue('%' . $this->escapeSpecialSQLValues($parameter) . '%');
                 $this->parameters[] = $parameter;
 
-                return $this->expr()->like($fullColumnName, $placeholder);
+                return $this->expr()->like($fullColumnName, $placeholder, self::LIKE_ESCAPE);
 
             case Comparison::STARTS_WITH:
                 $parameter->setValue($this->escapeSpecialSQLValues($parameter) . '%');
                 $this->parameters[] = $parameter;
 
-                return $this->expr()->like($fullColumnName, $placeholder);
+                return $this->expr()->like($fullColumnName, $placeholder, self::LIKE_ESCAPE);
 
             case Comparison::ENDS_WITH:
                 $parameter->setValue('%' . $this->escapeSpecialSQLValues($parameter));
                 $this->parameters[] = $parameter;
 
-                return $this->expr()->like($fullColumnName, $placeholder);
+                return $this->expr()->like($fullColumnName, $placeholder, self::LIKE_ESCAPE);
 
             case Comparison::GT:
             case Comparison::GTE:
