@@ -121,6 +121,56 @@ final class ExpressionVisitorTest extends IbexaKernelTestCase
         self::assertSame("article.id IN ({$expectedTranslationSubquery})", $result);
     }
 
+    /**
+     * "%", "_" and a backslash in a searched text stand for themselves, on every database.
+     *
+     * @dataProvider provideSearchedTexts
+     *
+     * @param list<string> $expectedIdentifiers
+     */
+    public function testSearchedText(
+        string $operator,
+        string $text,
+        array $expectedIdentifiers
+    ): void {
+        $connection = $this->getIbexaTestCore()->getDoctrineConnection();
+        $platform = $connection->getDatabasePlatform();
+        $rows = array_map(
+            static fn (string $identifier): string => $platform->getDummySelectSQL(
+                $connection->quote($identifier) . ' AS identifier'
+            ),
+            ['100% cotton', '100x cotton', 'web_admin', 'webxadmin', 'c:\temp', 'c:xtemp', 'new!', 'new']
+        );
+
+        $condition = $this->articleExpressionVisitor->dispatch(new Comparison('identifier', $operator, $text));
+        $query = $connection->createQueryBuilder();
+        $query
+            ->select('article.identifier')
+            ->from('(' . implode(' UNION ALL ', $rows) . ')', 'article')
+            ->where($condition);
+        foreach ($this->articleExpressionVisitor->getParameters() as $parameter) {
+            $query->setParameter($parameter->getName(), $parameter->getValue(), $parameter->getType());
+        }
+
+        self::assertSame($expectedIdentifiers, $query->execute()->fetchFirstColumn());
+    }
+
+    /**
+     * @return iterable<string, array{string, string, list<string>}>
+     */
+    public static function provideSearchedTexts(): iterable
+    {
+        yield 'contains a percent sign' => [Comparison::CONTAINS, '0% c', ['100% cotton']];
+        yield 'contains an underscore' => [Comparison::CONTAINS, 'b_a', ['web_admin']];
+        yield 'contains a backslash' => [Comparison::CONTAINS, ':\t', ['c:\temp']];
+        yield 'contains the escape character' => [Comparison::CONTAINS, 'w!', ['new!']];
+        yield 'starts with a percent sign' => [Comparison::STARTS_WITH, '100%', ['100% cotton']];
+        yield 'starts with an underscore' => [Comparison::STARTS_WITH, 'web_', ['web_admin']];
+        yield 'ends with a percent sign' => [Comparison::ENDS_WITH, '% cotton', ['100% cotton']];
+        yield 'ends with an underscore' => [Comparison::ENDS_WITH, '_admin', ['web_admin']];
+        yield 'nothing to escape' => [Comparison::STARTS_WITH, 'web', ['web_admin', 'webxadmin']];
+    }
+
     public function testInvalidRelationshipTraversal(): void
     {
         $expr = new Comparison(
